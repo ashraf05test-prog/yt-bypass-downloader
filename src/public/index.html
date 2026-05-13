@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bulk YT Downloader v3.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0b0f17;
+    --panel:    #131a26;
+    --panel-2:  #1a2332;
+    --border:   #243044;
+    --text:     #e7ecf3;
+    --muted:    #8a96aa;
+    --accent:   #4f9dff;
+    --accent-2: #7ab8ff;
+    --ok:       #34d39a;
+    --warn:     #f5b54a;
+    --err:      #ef5b5b;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100vh;
+    background: var(--bg); color: var(--text);
+    font-family: 'Hind Siliguri', 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 15px; line-height: 1.55;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 24px 20px 80px; }
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+  }
+  h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  h1 .v { color: var(--accent); font-weight: 500; font-size: 14px; }
+  .auth { font-size: 13px; color: var(--muted); }
+  .auth a {
+    background: var(--accent); color: #fff; padding: 6px 14px;
+    border-radius: 6px; text-decoration: none; font-weight: 600;
+  }
+  .auth .ok { color: var(--ok); }
+
+  .tabs { display: flex; gap: 4px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .tab {
+    padding: 10px 18px; cursor: pointer; color: var(--muted);
+    border-bottom: 2px solid transparent; font-weight: 500;
+    transition: all .2s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px; margin-bottom: 16px;
+  }
+  .panel h2 {
+    margin: 0 0 12px; font-size: 15px; font-weight: 600;
+    color: var(--accent-2); letter-spacing: 0.02em;
+  }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > * { flex: 1; min-width: 200px; }
+  label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+  input[type=text], input[type=url], textarea, select {
+    width: 100%; background: var(--panel-2); border: 1px solid var(--border);
+    color: var(--text); padding: 9px 12px; border-radius: 6px; font-size: 14px;
+    font-family: inherit;
+  }
+  textarea { min-height: 180px; resize: vertical; line-height: 1.5; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+
+  button {
+    background: var(--accent); color: #fff; border: none;
+    padding: 9px 16px; border-radius: 6px; font-size: 14px;
+    font-weight: 600; cursor: pointer; font-family: inherit;
+    transition: opacity .2s;
+  }
+  button:hover:not(:disabled) { opacity: .88; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.ghost { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+  button.danger { background: var(--err); }
+  button.ok { background: var(--ok); }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+  .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 12px; }
+  .mode-card {
+    background: var(--panel-2); border: 2px solid var(--border);
+    border-radius: 8px; padding: 14px 12px; cursor: pointer;
+    text-align: center; transition: all .2s;
+  }
+  .mode-card.active { border-color: var(--accent); background: rgba(79,157,255,0.08); }
+  .mode-card .ico { font-size: 26px; margin-bottom: 4px; }
+  .mode-card .lbl { font-weight: 600; font-size: 14px; }
+  .mode-card .sub { font-size: 11px; color: var(--muted); }
+
+  .item {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .item .num { width: 26px; height: 26px; border-radius: 50%; background: var(--border); display: grid; place-items: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .item .body { flex: 1; min-width: 0; }
+  .item .url { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .title { font-weight: 600; font-size: 14px; margin-bottom: 2px; word-break: break-word; }
+  .item .meta { font-size: 11px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 10px;
+    font-size: 11px; font-weight: 600; margin-left: 6px;
+  }
+  .badge.pending { background: #2c3950; color: var(--muted); }
+  .badge.downloading { background: #2a4a6f; color: var(--accent-2); }
+  .badge.ready { background: rgba(52,211,154,.15); color: var(--ok); }
+  .badge.failed { background: rgba(239,91,91,.15); color: var(--err); }
+
+  .summary {
+    display: flex; gap: 14px; padding: 10px 14px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 8px; font-size: 13px; margin-bottom: 10px;
+  }
+  .summary span b { color: var(--accent-2); }
+
+  .logs {
+    background: #050810; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 11px; color: #b0c0d0; max-height: 320px;
+    overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+  }
+  .logs .info  { color: #8db3df; }
+  .logs .warn  { color: var(--warn); }
+  .logs .error { color: var(--err); }
+
+  .status-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .status-item {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .status-item .ico { font-size: 18px; }
+  .status-item .body { flex: 1; min-width: 0; }
+  .status-item .ttl { font-weight: 600; font-size: 13px; }
+  .status-item .desc { font-size: 11px; color: var(--muted); }
+  .status-item .lbl { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+  .lbl.ok { background: rgba(52,211,154,.15); color: var(--ok); }
+  .lbl.err { background: rgba(239,91,91,.15); color: var(--err); }
+  .lbl.warn { background: rgba(245,181,74,.15); color: var(--warn); }
+
+  .alert {
+    padding: 12px 14px; border-radius: 8px; margin-bottom: 12px;
+    font-size: 13px; border-left: 3px solid;
+  }
+  .alert.warn { background: rgba(245,181,74,.08); border-color: var(--warn); color: var(--warn); }
+  .alert.err  { background: rgba(239,91,91,.08); border-color: var(--err); color: var(--err); }
+  .alert.ok   { background: rgba(52,211,154,.08); border-color: var(--ok); color: var(--ok); }
+
+  .small { font-size: 12px; color: var(--muted); }
+  .url-counter { font-size: 12px; color: var(--accent-2); margin-top: 4px; font-weight: 600; }
+
+  details { margin-top: 8px; }
+  details summary { cursor: pointer; color: var(--accent-2); font-size: 13px; }
+
+  @media (max-width: 700px) {
+    .mode-grid { grid-template-columns: 1fr; }
+    .status-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>📥 Bulk YT Downloader <span class="v">v3.0</span></h1>
+    <div class="auth" id="auth">Loading…</div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="downloader">📥 Downloader</div>
+    <div class="tab" data-tab="config">⚙️ Config</div>
+    <div class="tab" data-tab="setup">🍪 Setup</div>
+  </div>
+
+  <!-- ========== DOWNLOADER PAGE ========== -->
+  <div class="page active" id="page-downloader">
+    <div id="proxyExpiredAlert"></div>
+
+    <div class="panel">
+      <h2>1. Download mode</h2>
+      <div class="mode-grid" id="modeGrid">
+        <div class="mode-card active" data-mode="video_audio">
+          <div class="ico">🎬</div>
+          <div class="lbl">Video + Audio</div>
+          <div class="sub">.mp4 (default)</div>
+        </div>
+        <div class="mode-card" data-mode="audio">
+          <div class="ico">🎵</div>
+          <div class="lbl">Audio only</div>
+          <div class="sub">.m4a</div>
+        </div>
+        <div class="mode-card" data-mode="video">
+          <div class="ico">🎥</div>
+          <div class="lbl">Video only</div>
+          <div class="sub">.mp4 (no audio)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>2. YouTube URLs (one per line)</h2>
+      <textarea id="urlsText" placeholder="https://youtube.com/shorts/abc123&#10;https://youtu.be/xyz456&#10;https://www.youtube.com/watch?v=..."></textarea>
+      <div class="url-counter" id="urlCounter">0 valid URL(s) detected</div>
+      <div class="btn-row">
+        <button id="btnSubmit">▶ Start Bulk Download</button>
+        <button class="ghost" id="btnClear">🗑️ Clear</button>
+        <button class="ghost" id="btnRefresh">🔄 Refresh</button>
+      </div>
+      <div class="small" style="margin-top: 8px;">
+        ℹ️ Each URL processes one-by-one. If one fails, it's skipped and the next continues automatically.
+        <br>📛 Filename = <b>video title + #hashtags</b> (extracted from YouTube description).
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>3. Jobs</h2>
+      <div id="jobsList"><div class="small">No jobs yet — start one above.</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>4. Google Drive upload</h2>
+      <label>Drive folder URL or ID</label>
+      <input type="text" id="driveFolder" placeholder="https://drive.google.com/drive/folders/..." />
+      <div class="small" style="margin-top: 6px;">
+        Files keep their downloaded names (Title + #hashtags). Login with Google first.
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>📜 Live logs (selected job)</h2>
+      <div class="logs" id="logBox">No active job. Start a download to see logs.</div>
+    </div>
+  </div>
+
+  <!-- ========== CONFIG PAGE ========== -->
+  <div class="page" id="page-config">
+    <div class="alert warn">
+      🔒 Personal use only. Credentials are saved to <code>/app/data/config.json</code> on the server.
+    </div>
+
+    <div class="panel">
+      <h2>VMess / VLESS / Trojan / SS / SOCKS5 tunnel</h2>
+      <label>Link (any of these schemes)</label>
+      <textarea id="cfgVmess" placeholder="vmess://...&#10;vless://...&#10;trojan://...&#10;ss://...&#10;socks5://user:pass@host:port" style="min-height: 110px;"></textarea>
+      <div class="small">When set, Xray-core decodes it and exposes a local SOCKS5 (<code>socks5://127.0.0.1:10808</code>) which yt-dlp uses.</div>
+      <div class="btn-row">
+        <button id="btnSaveVmess">💾 Save & Start Tunnel</button>
+        <button class="ghost" id="btnDecodeVmess">🔍 Decode preview</button>
+        <button class="ghost" id="btnTestProxy">🔌 Test connectivity</button>
+        <button class="danger" id="btnClearVmess">🗑️ Clear</button>
+      </div>
+      <div id="vmessResult" class="small" style="margin-top: 8px;"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Direct SOCKS5 / HTTP proxy (alternative to VMess)</h2>
+      <label>Proxy URL</label>
+      <input type="text" id="cfgProxy" placeholder="socks5://user:pass@host:port  or  http://user:pass@host:8080" />
+      <div class="small">Set this OR VMess, not both. If both, VMess wins.</div>
+      <div class="btn-row">
+        <button id="btnSaveProxy">💾 Save</button>
+        <button class="danger" id="btnClearProxy">🗑️ Clear</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Google Drive OAuth credentials</h2>
+      <div class="row">
+        <div>
+          <label>Client ID</label>
+          <input type="text" id="cfgClientId" placeholder="…apps.googleusercontent.com" />
+        </div>
+        <div>
+          <label>Client Secret</label>
+          <input type="text" id="cfgClientSecret" placeholder="GOCSPX-…" />
+        </div>
+      </div>
+      <label>Redirect URI</label>
+      <input type="text" id="cfgRedirect" placeholder="https://your-app.up.railway.app/auth/google/callback" />
+      <div class="btn-row">
+        <button id="btnSaveOauth">💾 Save OAuth</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SETUP PAGE ========== -->
+  <div class="page" id="page-setup">
+    <div class="panel">
+      <h2>System status</h2>
+      <div class="status-grid" id="statusGrid">Loading…</div>
+      <div class="btn-row" style="margin-top: 12px;">
+        <button id="btnRefreshStatus">🔄 Refresh</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>YouTube cookies.txt</h2>
+      <p class="small">
+        Required when YouTube flags your IP. Export with the Firefox extension
+        <a href="https://addons.mozilla.org/firefox/addon/cookies-txt/" target="_blank" style="color: var(--accent-2);">"Get cookies.txt LOCALLY"</a>
+        from a logged-in YouTube tab, then drop the file below.
+      </p>
+      <input type="file" id="cookiesFile" accept=".txt" />
+      <div class="btn-row">
+        <button id="btnUploadCookies">📤 Upload</button>
+        <button class="danger" id="btnDeleteCookies">🗑️ Delete</button>
+      </div>
+      <div id="cookiesStatus" class="small" style="margin-top: 8px;"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Test single download</h2>
+      <input type="text" id="testUrl" placeholder="https://youtube.com/shorts/..." />
+      <div class="btn-row">
+        <button id="btnTestSetup">🧪 Test (simulate only)</button>
+      </div>
+      <div id="testResult" class="small" style="margin-top: 8px;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+async function api(url, opts = {}) {
+  const r = await fetch(url, { credentials: 'include', ...opts });
+  const ct = r.headers.get('content-type') || '';
+  if (ct.includes('application/json')) return r.json();
+  return r.text();
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+// ---------- Tabs ----------
+$$('.tab').forEach(t => t.onclick = () => {
+  $$('.tab').forEach(x => x.classList.remove('active'));
+  $$('.page').forEach(x => x.classList.remove('active'));
+  t.classList.add('active');
+  $('#page-' + t.dataset.tab).classList.add('active');
+  if (t.dataset.tab === 'config') loadConfig();
+  if (t.dataset.tab === 'setup')  refreshStatus();
+});
+
+// ---------- Mode selector ----------
+let selectedMode = 'video_audio';
+$$('.mode-card').forEach(c => c.onclick = () => {
+  $$('.mode-card').forEach(x => x.classList.remove('active'));
+  c.classList.add('active');
+  selectedMode = c.dataset.mode;
+});
+
+// ---------- URL counter ----------
+function countUrls() {
+  const txt = $('#urlsText').value;
+  const lines = txt.split(/[\n\r,;]+/).map(l => l.trim());
+  const valid = lines.filter(l => /^https?:\/\//i.test(l));
+  $('#urlCounter').textContent = `${valid.length} valid URL(s) detected`;
+  return valid;
+}
+$('#urlsText').addEventListener('input', countUrls);
+
+// ---------- Auth status ----------
+async function refreshAuth() {
+  try {
+    const a = await api('/auth/status');
+    if (a.authenticated) {
+      $('#auth').innerHTML = '<span class="ok">✓ Drive connected</span>';
+    } else {
+      $('#auth').innerHTML = '<a href="/auth/google">Login with Google</a>';
+    }
+  } catch (_) { $('#auth').textContent = '(auth unavailable)'; }
+}
+refreshAuth();
+
+// ---------- Submit job ----------
+$('#btnSubmit').onclick = async () => {
+  const urls = countUrls();
+  if (!urls.length) { alert('Paste at least one valid YouTube URL.'); return; }
+  $('#btnSubmit').disabled = true;
+  try {
+    const r = await api('/api/jobs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ urlsText: $('#urlsText').value, mode: selectedMode }),
+    });
+    if (!r.ok) { alert('Error: ' + (r.error || 'unknown')); return; }
+    refreshJobs(r.jobId);
+    streamLogs(r.jobId);
+  } finally {
+    $('#btnSubmit').disabled = false;
+  }
+};
+$('#btnClear').onclick = () => { $('#urlsText').value = ''; countUrls(); };
+$('#btnRefresh').onclick = () => refreshJobs();
+
+// ---------- Jobs list ----------
+let activeJobId = null;
+
+async function refreshJobs(focusId) {
+  try {
+    const { jobs } = await api('/api/jobs');
+    if (!jobs || !jobs.length) {
+      $('#jobsList').innerHTML = '<div class="small">No jobs yet — start one above.</div>';
+      return;
+    }
+    $('#jobsList').innerHTML = jobs.map(j => renderJobCard(j)).join('');
+    bindJobButtons();
+    if (focusId) activeJobId = focusId;
+  } catch (e) { console.error(e); }
+}
+
+function renderJobCard(j) {
+  const created = new Date(j.createdAt).toLocaleString();
+  const modeLabel = { video_audio: '🎬 Video+Audio', audio: '🎵 Audio', video: '🎥 Video only' }[j.mode] || j.mode;
+  const items = j.items.map(it => {
+    const cls  = it.status;
+    const tags = (it.hashtags || []).join(' ');
+    const titleLine = it.title ? escapeHtml(it.title) : '(' + escapeHtml(it.url.slice(0, 60)) + ')';
+    const meta = it.status === 'ready'
+      ? `${(it.sizeBytes/1024/1024).toFixed(2)} MB • ${(it.durationMs/1000).toFixed(1)}s • ${escapeHtml(it.strategy || '-')}` + (tags ? ` • ${escapeHtml(tags)}` : '')
+      : it.status === 'failed'
+        ? `<span style="color:var(--err);">${escapeHtml((it.error || '').split('\n')[0].slice(0, 200))}</span>`
+        : '';
+    return `
+      <div class="item">
+        <div class="num">${it.index + 1}</div>
+        <div class="body">
+          <div class="title">${titleLine}<span class="badge ${cls}">${cls}</span></div>
+          <div class="url">${escapeHtml(it.url)}</div>
+          <div class="meta">${meta}</div>
+        </div>
+        ${it.status === 'ready' && it.fileName ? `<input type="checkbox" class="upchk" data-job="${j.id}" data-idx="${it.index}" checked />` : ''}
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="panel" style="background:var(--panel-2);" data-job="${j.id}">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <div>
+          <b>Job ${j.id}</b>
+          <span class="badge ${j.status === 'done' ? 'ready' : j.status === 'failed' ? 'failed' : 'downloading'}">${j.status}</span>
+          <span class="small">${modeLabel} • ${created}</span>
+        </div>
+        <div>
+          <button class="ghost btn-tail" data-job="${j.id}">📜 Tail logs</button>
+          <button class="ok btn-upload" data-job="${j.id}">☁ Upload to Drive</button>
+          <button class="danger btn-del" data-job="${j.id}">🗑️</button>
+        </div>
+      </div>
+      <div class="summary">
+        <span>Total: <b>${j.summary.total}</b></span>
+        <span>OK: <b style="color:var(--ok);">${j.summary.ok}</b></span>
+        <span>Failed: <b style="color:var(--err);">${j.summary.failed}</b></span>
+      </div>
+      ${items}
+    </div>`;
+}
+
+function bindJobButtons() {
+  $$('.btn-tail').forEach(b => b.onclick = () => { activeJobId = b.dataset.job; streamLogs(b.dataset.job); });
+  $$('.btn-del').forEach(b => b.onclick = async () => {
+    if (!confirm('Delete this job and its files?')) return;
+    await api('/api/jobs/' + b.dataset.job, { method: 'DELETE' });
+    refreshJobs();
+  });
+  $$('.btn-upload').forEach(b => b.onclick = async () => {
+    const folder = $('#driveFolder').value.trim();
+    if (!folder) { alert('Paste Drive folder URL/ID first (Downloader tab → section 4).'); return; }
+    const checks = $$(`.upchk[data-job="${b.dataset.job}"]`).filter(c => c.checked);
+    const indices = checks.map(c => parseInt(c.dataset.idx, 10));
+    if (!indices.length) { alert('Tick at least one ready item.'); return; }
+    b.disabled = true;
+    try {
+      const r = await api('/api/drive/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jobId: b.dataset.job, folderUrl: folder, indices }),
+      });
+      if (!r.ok) { alert('Upload error: ' + r.error); return; }
+      const ok = r.results.filter(x => x.ok).length;
+      alert(`Upload finished: ${ok}/${r.results.length} succeeded.`);
+    } finally { b.disabled = false; }
+  });
+}
+
+// ---------- Live logs (SSE) ----------
+let logSrc = null;
+function streamLogs(jobId) {
+  if (logSrc) { logSrc.close(); logSrc = null; }
+  $('#logBox').innerHTML = '';
+  logSrc = new EventSource('/api/jobs/' + jobId + '/logs');
+  logSrc.onmessage = (e) => {
+    try {
+      const d = JSON.parse(e.data);
+      const cls = d.level || 'info';
+      const div = document.createElement('div');
+      div.className = cls;
+      div.textContent = d.line;
+      $('#logBox').appendChild(div);
+      $('#logBox').scrollTop = $('#logBox').scrollHeight;
+    } catch (_) {}
+  };
+  logSrc.onerror = () => { /* ignore reconnect noise */ };
+}
+
+// ---------- Auto-refresh job list ----------
+setInterval(() => { if (document.visibilityState === 'visible') refreshJobs(); }, 4000);
+refreshJobs();
+
+// ============================================================
+// CONFIG TAB
+// ============================================================
+async function loadConfig() {
+  const c = await api('/api/setup/config');
+  $('#cfgVmess').value     = c.VMESS_LINK    || '';
+  $('#cfgProxy').value     = c.YTDLP_PROXY   || '';
+  $('#cfgClientId').value  = c.GOOGLE_CLIENT_ID || '';
+  $('#cfgRedirect').value  = c.GOOGLE_REDIRECT_URI || '';
+  $('#cfgClientSecret').placeholder = c.GOOGLE_CLIENT_SECRET ? '(saved — leave blank to keep)' : 'GOCSPX-…';
+}
+
+async function saveConfig(payload) {
+  const r = await api('/api/setup/config', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return r;
+}
+
+$('#btnSaveVmess').onclick = async () => {
+  await saveConfig({ VMESS_LINK: $('#cfgVmess').value });
+  $('#vmessResult').textContent = '✓ Saved. Xray restarting…';
+  setTimeout(() => testProxy(), 2500);
+};
+$('#btnDecodeVmess').onclick = async () => {
+  const r = await api('/api/setup/vmess-decode', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ link: $('#cfgVmess').value }),
+  });
+  $('#vmessResult').innerHTML = r.ok
+    ? '<pre style="margin:0;white-space:pre-wrap;">' + escapeHtml(JSON.stringify(r.decoded, null, 2)) + '</pre>'
+    : '<span style="color:var(--err);">' + escapeHtml(r.error) + '</span>';
+};
+$('#btnTestProxy').onclick = () => testProxy();
+$('#btnClearVmess').onclick = async () => {
+  if (!confirm('Remove VMess link?')) return;
+  $('#cfgVmess').value = '';
+  await saveConfig({ VMESS_LINK: '' });
+  $('#vmessResult').textContent = 'Cleared.';
+};
+
+$('#btnSaveProxy').onclick = async () => {
+  await saveConfig({ YTDLP_PROXY: $('#cfgProxy').value });
+  alert('✓ Proxy saved.');
+};
+$('#btnClearProxy').onclick = async () => {
+  $('#cfgProxy').value = '';
+  await saveConfig({ YTDLP_PROXY: '' });
+};
+
+$('#btnSaveOauth').onclick = async () => {
+  const payload = {
+    GOOGLE_CLIENT_ID:    $('#cfgClientId').value,
+    GOOGLE_REDIRECT_URI: $('#cfgRedirect').value,
+  };
+  if ($('#cfgClientSecret').value.trim()) payload.GOOGLE_CLIENT_SECRET = $('#cfgClientSecret').value;
+  await saveConfig(payload);
+  alert('✓ OAuth saved. Restart needed before next login.');
+};
+
+async function testProxy() {
+  $('#vmessResult').textContent = '⏳ Testing proxy…';
+  const r = await api('/api/setup/proxy-test', { method: 'POST' });
+  if (r.ok) {
+    $('#vmessResult').innerHTML = `<span style="color:var(--ok);">✓ Healthy — IP: ${escapeHtml(r.ip || '?')} (latency ${r.probes?.[0]?.latency || '?'} ms)</span>`;
+    showProxyAlert(false);
+  } else {
+    $('#vmessResult').innerHTML = `<span style="color:var(--err);">✗ Proxy unhealthy: ${escapeHtml(r.error || JSON.stringify(r))}</span>`;
+    showProxyAlert(true, r);
+  }
+}
+
+function showProxyAlert(expired, info) {
+  const box = $('#proxyExpiredAlert');
+  if (!expired) { box.innerHTML = ''; return; }
+  box.innerHTML = `
+    <div class="alert err">
+      ⚠ <b>Proxy/VMess seems unreachable.</b>
+      Update credentials in Config tab. Two probes failed
+      (target: ${escapeHtml(info?.probes?.map(p => p.target).join(', ') || 'unknown')}).
+    </div>`;
+}
+
+// ============================================================
+// SETUP TAB
+// ============================================================
+async function refreshStatus() {
+  const s = await api('/api/setup/status');
+  const items = [
+    { ico: '🍪', ttl: 'cookies.txt', ok: s.cookies.exists,
+      desc: s.cookies.exists ? `${(s.cookies.size/1024).toFixed(1)} KB • updated ${new Date(s.cookies.updatedAt).toLocaleString()}` : 'Not uploaded' },
+    { ico: '🌐', ttl: 'Proxy / VMess',
+      ok: s.proxy.healthy, warn: s.proxy.configured && !s.proxy.healthy,
+      desc: !s.proxy.configured ? 'Not configured (downloads use direct IP)' :
+            s.proxy.healthy ? `Healthy • IP ${s.proxy.ip || '?'}` : 'Unreachable / expired' },
+    { ico: '🛡️', ttl: 'Xray-core', ok: s.xray.installed,
+      desc: s.xray.installed ? `Installed • VMess ${s.xray.vmess_set ? 'set' : 'not set'} • ${s.xray.local_proxy}` : 'Not installed' },
+    { ico: '⚡', ttl: 'Deno JS runtime', ok: s.deno.installed,
+      desc: s.deno.installed ? s.deno.version : 'Not installed — YouTube JS challenge will fail' },
+    { ico: '🔑', ttl: 'Google OAuth', ok: s.google_oauth.client_id && s.google_oauth.client_secret,
+      desc: (s.google_oauth.client_id ? 'Client ID ✓' : 'Client ID ✗') + ' • ' + (s.google_oauth.client_secret ? 'Secret ✓' : 'Secret ✗') },
+  ];
+  $('#statusGrid').innerHTML = items.map(it => {
+    const cls = it.ok ? 'ok' : it.warn ? 'warn' : 'err';
+    const lbl = it.ok ? 'OK' : it.warn ? 'CHECK' : 'MISSING';
+    return `<div class="status-item">
+      <div class="ico">${it.ico}</div>
+      <div class="body"><div class="ttl">${it.ttl}</div><div class="desc">${escapeHtml(it.desc)}</div></div>
+      <div class="lbl ${cls}">${lbl}</div>
+    </div>`;
+  }).join('');
+
+  if (s.proxy.configured && !s.proxy.healthy) showProxyAlert(true, s.proxy);
+  else showProxyAlert(false);
+}
+$('#btnRefreshStatus').onclick = refreshStatus;
+
+$('#btnUploadCookies').onclick = async () => {
+  const f = $('#cookiesFile').files[0];
+  if (!f) { alert('Pick cookies.txt first.'); return; }
+  const fd = new FormData(); fd.append('cookies', f);
+  const r = await fetch('/api/setup/cookies', { method: 'POST', body: fd, credentials: 'include' });
+  const j = await r.json();
+  $('#cookiesStatus').textContent = j.ok ? `✓ Uploaded ${j.size} bytes (${j.youtubeEntries} YT entries)` : ('✗ ' + j.error);
+  refreshStatus();
+};
+$('#btnDeleteCookies').onclick = async () => {
+  if (!confirm('Delete cookies.txt?')) return;
+  await api('/api/setup/cookies', { method: 'DELETE' });
+  $('#cookiesStatus').textContent = 'Deleted.';
+  refreshStatus();
+};
+
+$('#btnTestSetup').onclick = async () => {
+  $('#testResult').textContent = '⏳ Testing…';
+  const r = await api('/api/setup/test', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url: $('#testUrl').value }),
+  });
+  $('#testResult').innerHTML = r.ok
+    ? `<span style="color:var(--ok);">✓ ${escapeHtml(r.info)}</span>`
+    : `<span style="color:var(--err);">✗ ${escapeHtml(r.suggestion || '')}</span><pre style="margin-top:6px;">${escapeHtml(r.stderr || '')}</pre>`;
+};
+
+// boot
+countUrls();
+</script>
+</body>
+</html>
