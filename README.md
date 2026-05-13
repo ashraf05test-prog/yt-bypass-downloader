@@ -1,19 +1,3 @@
-## 📸 Screenshots
-
-
-
-![Downloader](https://github.com/user-attachments/assets/961f5916-bdfb-4e01-8561-f457580e22c6)
-
-
-
-
-![Config](https://github.com/user-attachments/assets/91501210-380c-4f1c-b8ad-53eebbb97b6e)
-
-
-
-
-![Setup](https://github.com/user-attachments/assets/ae792787-720a-4a4a-adb7-f0984e3279a9)
-
 # 📥 Bulk YT Downloader v3.0
 
 > Self-hosted YouTube Shorts bulk downloader with bot-bypass stack — Cookies + VMess/VLESS proxy + Deno JS solver + 5 fallback strategies. Uploads directly to Google Drive.
@@ -42,7 +26,21 @@ YouTube aggressively blocks server IPs. This tool handles it with a layered appr
 | 3 | **Direct proxy** — `YTDLP_PROXY=socks5://...` or `http://...` |
 | 4 | **5 player_client strategies** — `web_safari` → `tv_simply` → `mweb` → `web_embedded` → `android_vr` |
 | 5 | **Deno JS solver** — handles YouTube's JS challenge (`--extractor-args youtube:jsruntime=deno`) |
+## 📸 Screenshots
 
+
+
+![Downloader](https://github.com/user-attachments/assets/961f5916-bdfb-4e01-8561-f457580e22c6)
+
+
+
+
+![Config](https://github.com/user-attachments/assets/91501210-380c-4f1c-b8ad-53eebbb97b6e)
+
+
+
+
+![Setup](https://github.com/user-attachments/assets/ae792787-720a-4a4a-adb7-f0984e3279a9)
 ## 🚀 Deploy on Railway
 
 1. Click the **Deploy on Railway** button above
