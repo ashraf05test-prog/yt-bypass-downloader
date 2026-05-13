@@ -1,3 +1,19 @@
+## 📸 Screenshots
+
+
+
+![Downloader](https://github.com/user-attachments/assets/961f5916-bdfb-4e01-8561-f457580e22c6)
+
+
+
+
+![Config](https://github.com/user-attachments/assets/91501210-380c-4f1c-b8ad-53eebbb97b6e)
+
+
+
+
+![Setup](https://github.com/user-attachments/assets/ae792787-720a-4a4a-adb7-f0984e3279a9)
+
 # 📥 Bulk YT Downloader v3.0
 
 > Self-hosted YouTube Shorts bulk downloader with bot-bypass stack — Cookies + VMess/VLESS proxy + Deno JS solver + 5 fallback strategies. Uploads directly to Google Drive.
