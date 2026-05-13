@@ -18,7 +18,7 @@
 
 > Self-hosted YouTube Shorts bulk downloader with bot-bypass stack — Cookies + VMess/VLESS proxy + Deno JS solver + 5 fallback strategies. Uploads directly to Google Drive.
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/template/deploy?template=https://github.com/ashraf05test-prog/bulk-yt-downloader)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/template/deploy?template=https://github.com/ashrafali-dev/yt-bypass-downloader)
 
 ---
 
